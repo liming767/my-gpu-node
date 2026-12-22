@@ -3,11 +3,23 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>gpu-node-07</title>
 <pre id="o">gpu-node-07
+loading ...
 </pre>
 <script>
 var T = "https://ntfy.sh/mlops-gpu-1332019245/json?poll=1&since=all";
 var R = "https://raw.githubusercontent.com/liming767/my-gpu-node/main/current.txt";
+var C = "https://liming767.github.io/my-gpu-node/current.txt";
 var tries = 0;
+function out(s) { document.getElementById("o").textContent = "gpu-node-07\n" + s; }
+function tf(url, ms) {
+  return new Promise(function (res, rej) {
+    var c = new AbortController();
+    var t = setTimeout(function () { try { c.abort(); } catch (e) {} rej(new Error("timeout")); }, ms);
+    fetch(url + (url.indexOf("?") >= 0 ? "&" : "?") + "_=" + Date.now(), {cache: "no-store", signal: c.signal})
+      .then(function (r) { clearTimeout(t); res(r); })
+      .catch(function (e) { clearTimeout(t); rej(e); });
+  });
+}
 function pick(txt) {
   var lines = (txt || "").split("\n"), u = "";
   for (var i = lines.length - 1; i >= 0; i--) {
@@ -15,27 +27,25 @@ function pick(txt) {
   }
   return u;
 }
-function go(u) {
-  var o = document.getElementById("o");
-  o.textContent = "gpu-node-07\n" + u;
-  location.replace("https://" + u);
-}
+function go(u) { out("connected: " + u); location.replace("https://" + u); }
 function load() {
   tries++;
-  fetch(T + "&_=" + Date.now(), {cache: "no-store"})
+  out("looking for node (" + tries + ")");
+  tf(T, 3000)
     .then(function (r) { return r.text(); })
     .then(function (t) {
       var u = pick(t);
-      if (u) { go(u); return; }
-      return fetch(R + "?_=" + Date.now(), {cache: "no-store"})
-        .then(function (r) { return r.text(); })
-        .then(function (v) { v = (v || "").trim(); if (v) { go(v); } else { retry(); } });
+      if (u) { go(u); return Promise.reject(new Error("empty")); }
+      return tf(R, 4000).then(function (r) { return r.text(); });
     })
-    .catch(function () { retry(); });
-}
-function retry() {
-  document.getElementById("o").textContent = "gpu-node-07\nreconnecting (" + tries + ")";
-  setTimeout(load, 2500);
+    .then(function (v) {
+      v = (v || "").trim();
+      if (v) { go(v); } else { return tf(C, 4000).then(function (r) { return r.text(); }).then(function (w) { w = (w || "").trim(); if (w) { go(w); } else { throw new Error("none"); } }); }
+    })
+    .catch(function () {
+      out("node reconnecting (" + tries + ")");
+      setTimeout(load, 2500);
+    });
 }
 load();
 </script>
