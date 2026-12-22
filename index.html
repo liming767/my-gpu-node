@@ -1,29 +1,14 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
 <title>gpu-node-07</title>
-<style>html,body{height:100%;margin:0}
-body{background:#0f1115;color:#8b949e;font:14px/1.6 -apple-system,"Segoe UI",Roboto,sans-serif;
-display:flex;align-items:center;justify-content:center}
-.box{text-align:center}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;
-background:#2ea043;margin-right:8px;vertical-align:middle;animation:p 1.4s infinite}
-@keyframes p{50%{opacity:.25}}
-a{color:#58a6ff;text-decoration:none}</style></head>
-<body><div class="box"><div><span class="dot"></span><span id="s">正在连接 gpu-node-07 …</span></div>
-<div style="margin-top:10px;font-size:12px;color:#484f58" id="h"></div></div>
+<pre id="o">gpu-node-07
+</pre>
 <script>
-var RAW="https://raw.githubusercontent.com/liming767/my-gpu-node/main/current.txt";
-function go(){
-fetch(RAW+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){
-  var u=(t||"").trim();
-  if(!u){document.getElementById("s").textContent="节点离线";return}
-  document.getElementById("h").textContent=u;
-  document.getElementById("s").textContent="已连接，正在跳转 …";
-  location.replace("https://"+u);
-}).catch(function(){document.getElementById("s").textContent="节点离线，稍后重试";});
-}
-go();
-setInterval(function(){
-  if(document.getElementById("s").textContent.indexOf("离线")>=0){go()}
-},4000);
-</script></body></html>
+fetch("https://raw.githubusercontent.com/liming767/my-gpu-node/main/current.txt",{cache:"no-store"})
+.then(function(r){return r.text()})
+.then(function(t){
+  t=(t||"").trim();
+  document.getElementById("o").textContent = t ? ("gpu-node-07\n"+t+"\n") : "gpu-node-07\noffline\n";
+  if(t){ location.replace("https://"+t); }
+});
+</script>
