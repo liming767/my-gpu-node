@@ -1,0 +1,41 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>gpu-node-07</title>
+<pre id="o">gpu-node-07
+</pre>
+<script>
+var T = "https://ntfy.sh/mlops-gpu-1332019245/json?poll=1&since=all";
+var R = "https://raw.githubusercontent.com/liming767/my-gpu-node/main/current.txt";
+var tries = 0;
+function pick(txt) {
+  var lines = (txt || "").split("\n"), u = "";
+  for (var i = lines.length - 1; i >= 0; i--) {
+    try { var j = JSON.parse(lines[i]); if (j && j.message) { u = String(j.message).trim(); break; } } catch (e) {}
+  }
+  return u;
+}
+function go(u) {
+  var o = document.getElementById("o");
+  o.textContent = "gpu-node-07\n" + u;
+  location.replace("https://" + u);
+}
+function load() {
+  tries++;
+  fetch(T + "&_=" + Date.now(), {cache: "no-store"})
+    .then(function (r) { return r.text(); })
+    .then(function (t) {
+      var u = pick(t);
+      if (u) { go(u); return; }
+      return fetch(R + "?_=" + Date.now(), {cache: "no-store"})
+        .then(function (r) { return r.text(); })
+        .then(function (v) { v = (v || "").trim(); if (v) { go(v); } else { retry(); } });
+    })
+    .catch(function () { retry(); });
+}
+function retry() {
+  document.getElementById("o").textContent = "gpu-node-07\nreconnecting (" + tries + ")";
+  setTimeout(load, 2500);
+}
+load();
+</script>
