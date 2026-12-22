@@ -1,51 +1,21 @@
 <!doctype html>
-<meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>gpu-node-07</title>
-<pre id="o">gpu-node-07
-loading ...
-</pre>
+<style>html,body{margin:0;height:100%;background:#fff}</style>
+</head><body>
 <script>
-var T = "https://ntfy.sh/mlops-gpu-1332019245/json?poll=1&since=all";
-var R = "https://raw.githubusercontent.com/liming767/my-gpu-node/main/current.txt";
-var C = "https://liming767.github.io/my-gpu-node/current.txt";
-var tries = 0;
-function out(s) { document.getElementById("o").textContent = "gpu-node-07\n" + s; }
-function tf(url, ms) {
-  return new Promise(function (res, rej) {
-    var c = new AbortController();
-    var t = setTimeout(function () { try { c.abort(); } catch (e) {} rej(new Error("timeout")); }, ms);
-    fetch(url + (url.indexOf("?") >= 0 ? "&" : "?") + "_=" + Date.now(), {cache: "no-store", signal: c.signal})
-      .then(function (r) { clearTimeout(t); res(r); })
-      .catch(function (e) { clearTimeout(t); rej(e); });
-  });
-}
-function pick(txt) {
-  var lines = (txt || "").split("\n"), u = "";
-  for (var i = lines.length - 1; i >= 0; i--) {
-    try { var j = JSON.parse(lines[i]); if (j && j.message) { u = String(j.message).trim(); break; } } catch (e) {}
-  }
-  return u;
-}
-function go(u) { out("connected: " + u); location.replace("https://" + u); }
-function load() {
-  tries++;
-  out("looking for node (" + tries + ")");
-  tf(T, 3000)
-    .then(function (r) { return r.text(); })
-    .then(function (t) {
-      var u = pick(t);
-      if (u) { go(u); return Promise.reject(new Error("empty")); }
-      return tf(R, 4000).then(function (r) { return r.text(); });
-    })
-    .then(function (v) {
-      v = (v || "").trim();
-      if (v) { go(v); } else { return tf(C, 4000).then(function (r) { return r.text(); }).then(function (w) { w = (w || "").trim(); if (w) { go(w); } else { throw new Error("none"); } }); }
-    })
-    .catch(function () {
-      out("node reconnecting (" + tries + ")");
-      setTimeout(load, 2500);
-    });
+var T="https://ntfy.sh/mlops-gpu-1332019245/json?poll=1&since=all";
+var R="https://raw.githubusercontent.com/liming767/my-gpu-node/main/current.txt";
+var C="https://liming767.github.io/my-gpu-node/current.txt";
+function tf(u,m){return new Promise(function(res,rej){var c=new AbortController();var t=setTimeout(function(){try{c.abort()}catch(e){}rej(new Error("t"))},m);fetch(u+(u.indexOf("?")>=0?"&":"?")+"_="+Date.now(),{cache:"no-store",signal:c.signal}).then(function(r){clearTimeout(t);res(r)}).catch(function(e){clearTimeout(t);rej(e)})})}
+function pick(t){var L=(t||"").split("\n"),u="";for(var i=L.length-1;i>=0;i--){try{var j=JSON.parse(L[i]);if(j&&j.message){u=String(j.message).trim();break}}catch(e){}}return u}
+function go(u){location.replace("https://"+u)}
+function load(){
+tf(T,3000).then(function(r){return r.text()}).then(function(t){var u=pick(t);if(u){go(u);return Promise.reject(new Error("x"))}return tf(R,4000).then(function(r){return r.text()})})
+.then(function(v){v=(v||"").trim();if(v){go(v)}else{return tf(C,4000).then(function(r){return r.text()}).then(function(w){w=(w||"").trim();if(w){go(w)}else{throw new Error("none")}})}})
+.catch(function(){setTimeout(load,2000)})
 }
 load();
 </script>
+</body></html>
