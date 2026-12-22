@@ -4,11 +4,37 @@
 <pre id="o">gpu-node-07
 </pre>
 <script>
-fetch("https://raw.githubusercontent.com/liming767/my-gpu-node/main/current.txt",{cache:"no-store"})
-.then(function(r){return r.text()})
-.then(function(t){
-  t=(t||"").trim();
-  document.getElementById("o").textContent = t ? ("gpu-node-07\n"+t+"\n") : "gpu-node-07\noffline\n";
-  if(t){ location.replace("https://"+t); }
-});
+var T = "https://ntfy.sh/mlops-gpu-1332019245/json?poll=1&since=all";
+var tries = 0;
+function pick(txt) {
+  var lines = (txt || "").split("\n"), u = "";
+  for (var i = lines.length - 1; i >= 0; i--) {
+    try {
+      var j = JSON.parse(lines[i]);
+      if (j && j.message) { u = String(j.message).trim(); break; }
+    } catch (e) {}
+  }
+  return u;
+}
+function load() {
+  tries++;
+  fetch(T + "&_=" + Date.now(), {cache: "no-store"})
+    .then(function (r) { return r.text(); })
+    .then(function (t) {
+      var u = pick(t);
+      var o = document.getElementById("o");
+      if (!u) {
+        o.textContent = "gpu-node-07\nreconnecting (" + tries + ")";
+        setTimeout(load, 2000);
+        return;
+      }
+      o.textContent = "gpu-node-07\n" + u;
+      location.replace("https://" + u);
+    })
+    .catch(function () {
+      document.getElementById("o").textContent = "gpu-node-07\nreconnecting (" + tries + ")";
+      setTimeout(load, 2500);
+    });
+}
+load();
 </script>
